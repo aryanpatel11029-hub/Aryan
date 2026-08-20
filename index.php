@@ -18,45 +18,76 @@ $message = "";
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         if ($_POST['action'] === 'add') {
-            $class = $_POST['class'];
+            $class = isset($_POST['class']) ? $_POST['class'] : '';
             $lectures = isset($_POST['lectures']) ? $_POST['lectures'] : [];
-            $roll_no = trim($_POST['roll_no']);
+            $raw_roll_nos = isset($_POST['roll_nos']) ? trim($_POST['roll_nos']) : '';
 
-            if (!empty($class) && !empty($lectures) && !empty($roll_no)) {
+            if (!empty($class) && !empty($lectures) && !empty($raw_roll_nos)) {
                 $lecture_number = implode(', ', $lectures);
 
-                $stmt = $conn->prepare("SELECT name FROM students WHERE class = ? AND roll_no = ?");
-                $stmt->bind_param("ss", $class, $roll_no);
-                $stmt->execute();
-                $result = $stmt->get_result();
+                // Split input by commas, spaces, or newlines to support multiple roll numbers
+                $roll_array = preg_split('/[\s,]+/', $raw_roll_nos);
+                $roll_array = array_filter(array_unique($roll_array)); // Remove duplicates and empty values
 
-                if ($row = $result->fetch_assoc()) {
-                    $student_name = $row['name'];
-                    $stmt->close();
+                $added_count = 0;
+                $not_found = [];
+                $already_marked = [];
 
-                    $checkStmt = $conn->prepare("SELECT id FROM absences WHERE class = ? AND lecture_number = ? AND roll_no = ? AND DATE(created_at) = CURDATE()");
-                    $checkStmt->bind_param("sss", $class, $lecture_number, $roll_no);
-                    $checkStmt->execute();
-                    $checkResult = $checkStmt->get_result();
+                foreach ($roll_array as $roll_no) {
+                    $roll_no = trim($roll_no);
+                    if (empty($roll_no)) continue;
 
-                    if ($checkResult->num_rows > 0) {
-                        $message = "Roll No. $roll_no ($student_name) is already marked absent for these lectures today.";
+                    // Fetch student name
+                    $stmt = $conn->prepare("SELECT name FROM students WHERE class = ? AND roll_no = ?");
+                    $stmt->bind_param("ss", $class, $roll_no);
+                    $stmt->execute();
+                    $result = $stmt->get_result();
+
+                    if ($row = $result->fetch_assoc()) {
+                        $student_name = $row['name'];
+                        $stmt->close();
+
+                        // Check if already marked absent today for these lectures
+                        $checkStmt = $conn->prepare("SELECT id FROM absences WHERE class = ? AND lecture_number = ? AND roll_no = ? AND DATE(created_at) = CURDATE()");
+                        $checkStmt->bind_param("sss", $class, $lecture_number, $roll_no);
+                        $checkStmt->execute();
+                        $checkResult = $checkStmt->get_result();
+
+                        if ($checkResult->num_rows > 0) {
+                            $already_marked[] = $roll_no;
+                        } else {
+                            $insertStmt = $conn->prepare("INSERT INTO absences (class, lecture_number, roll_no, student_name) VALUES (?, ?, ?, ?)");
+                            $insertStmt->bind_param("ssss", $class, $lecture_number, $roll_no, $student_name);
+                            $insertStmt->execute();
+                            $insertStmt->close();
+                            $added_count++;
+                        }
+                        $checkStmt->close();
                     } else {
-                        $insertStmt = $conn->prepare("INSERT INTO absences (class, lecture_number, roll_no, student_name) VALUES (?, ?, ?, ?)");
-                        $insertStmt->bind_param("ssss", $class, $lecture_number, $roll_no, $student_name);
-                        $insertStmt->execute();
-                        $insertStmt->close();
-                        
-                        header("Location: " . $_SERVER['PHP_SELF']);
-                        exit;
+                        $not_found[] = $roll_no;
+                        $stmt->close();
                     }
-                    $checkStmt->close();
-                } else {
-                    $message = "Error: Roll Number '$roll_no' not found in class $class.";
-                    $stmt->close();
+                }
+
+                // Build feedback message
+                $msg_parts = [];
+                if ($added_count > 0) {
+                    $msg_parts[] = "$added_count student(s) marked absent successfully.";
+                }
+                if (!empty($not_found)) {
+                    $msg_parts[] = "Not found in class: " . implode(', ', $not_found);
+                }
+                if (!empty($already_marked)) {
+                    $msg_parts[] = "Already marked today: " . implode(', ', $already_marked);
+                }
+                $message = implode(' | ', $msg_parts);
+
+                if ($added_count > 0 && empty($not_found) && empty($already_marked)) {
+                    header("Location: " . $_SERVER['PHP_SELF']);
+                    exit;
                 }
             } else {
-                $message = "Please select a class, at least one lecture, and enter a roll number.";
+                $message = "Please select a class, at least one lecture, and enter roll number(s).";
             }
         } elseif ($_POST['action'] === 'delete') {
             $id = intval($_POST['id']);
@@ -344,17 +375,14 @@ while ($row = $result->fetch_assoc()) {
                 <option value="5IT-A">5IT-A</option>
             </select>
 
-            <input type="text" name="roll_no" placeholder="Enter Roll No..." required autocomplete="off" autofocus>
+            <input type="text" name="roll_nos" placeholder="Enter Roll Nos (e.g. 12, 15, 20)..." required autocomplete="off" autofocus style="flex: 2;">
         </div>
 
         <div class="lectures-box">
             <strong>Select Lectures:</strong>
-            <label><input type="checkbox" name="lectures[]" value="Lecture 1"> Lecture 1</label>
-            <label><input type="checkbox" name="lectures[]" value="Lecture 2"> Lecture 2</label>
-            <label><input type="checkbox" name="lectures[]" value="Lecture 3"> Lecture 3</label>
-            <label><input type="checkbox" name="lectures[]" value="Lecture 4"> Lecture 4</label>
-            <label><input type="checkbox" name="lectures[]" value="Lecture 5"> Lecture 5</label>
-            <label><input type="checkbox" name="lectures[]" value="Lecture 6"> Lecture 6</label>
+            <label><input type="checkbox" name="lectures[]" value="Lecture 1 & 2"> Lecture 1 & 2</label>
+            <label><input type="checkbox" name="lectures[]" value="Lecture 3 & 4"> Lecture 3 & 4</label>
+            <label><input type="checkbox" name="lectures[]" value="Lecture 5 & 6"> Lecture 5 & 6</label>
         </div>
 
         <button type="submit" class="btn-primary">Mark Absent</button>
