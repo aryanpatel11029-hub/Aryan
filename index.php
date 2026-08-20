@@ -451,7 +451,7 @@ while ($row = $result->fetch_assoc()) {
             <h2>Formatted Output Result View</h2>
             <p style="color: #64748b; font-size: 14px; margin: 0;">This displays your recorded absences grouped layout style:</p>
         </div>
-        <button type="button" class="btn-secondary" onclick="copyReportText()">Copy Formatted Text</button>
+        <button type="button" class="btn-secondary" onclick="copyReportText()">Copy Name </button>
     </div>
 
     <div class="report-box" id="reportContent"><?php
