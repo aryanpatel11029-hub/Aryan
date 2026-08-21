@@ -55,6 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $student_name = $row['name'];
                         $stmt->close();
 
+                        // IF STATUS IS PRESENT: Remove any existing Absent entry for this student, class, lecture today
+                        if ($status === 'Present') {
+                            $clearAbsentStmt = $conn->prepare("DELETE FROM absences WHERE class = ? AND lecture_number = ? AND roll_no = ? AND status = 'Absent' AND DATE(created_at) = CURDATE()");
+                            $clearAbsentStmt->bind_param("sss", $class, $lecture_number, $roll_no);
+                            $clearAbsentStmt->execute();
+                            $clearAbsentStmt->close();
+                        }
+
                         // Check if already marked today for these lectures with same status
                         $checkStmt = $conn->prepare("SELECT id FROM absences WHERE class = ? AND lecture_number = ? AND roll_no = ? AND status = ? AND DATE(created_at) = CURDATE()");
                         $checkStmt->bind_param("ssss", $class, $lecture_number, $roll_no, $status);
@@ -509,10 +517,8 @@ while ($row = $result->fetch_assoc()) {
                 echo "=== " . htmlspecialchars($lecture) . " ===\n";
                 foreach ($classes as $class => $students) {
                     echo "Class: " . htmlspecialchars($class) . "\n";
-                    $absentCount = count($students);
-                    // echo "  ❌ Absent Count: {$absentCount}\n";
                     foreach ($students as $s) {
-                        echo "     - Roll " . $s['roll_no'] . ": " . $s['student_name'] . "\n";
+                        echo "    - Roll " . $s['roll_no'] . ": " . $s['student_name'] . "\n";
                     }
                     echo "\n";
                 }
