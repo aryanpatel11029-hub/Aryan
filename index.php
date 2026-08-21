@@ -9,9 +9,16 @@ $tableQuery = "CREATE TABLE IF NOT EXISTS absences (
     lecture_number VARCHAR(100) NOT NULL,
     roll_no VARCHAR(20) NOT NULL,
     student_name VARCHAR(100) NOT NULL,
+    status VARCHAR(20) DEFAULT 'Absent',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )";
 $conn->query($tableQuery);
+
+// Safe check: Add 'status' column if migrating from an older table version
+$columnsCheck = $conn->query("SHOW COLUMNS FROM absences LIKE 'status'");
+if ($columnsCheck->num_rows == 0) {
+    $conn->query("ALTER TABLE absences ADD COLUMN status VARCHAR(20) DEFAULT 'Absent'");
+}
 
 // Handle Form Actions (Add / Delete / Clear)
 $message = "";
@@ -21,6 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $class = isset($_POST['class']) ? $_POST['class'] : '';
             $lectures = isset($_POST['lectures']) ? $_POST['lectures'] : [];
             $raw_roll_nos = isset($_POST['roll_nos']) ? trim($_POST['roll_nos']) : '';
+            $status = isset($_POST['status']) ? $_POST['status'] : 'Absent';
 
             if (!empty($class) && !empty($lectures) && !empty($raw_roll_nos)) {
                 $lecture_number = implode(', ', $lectures);
@@ -47,17 +55,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $student_name = $row['name'];
                         $stmt->close();
 
-                        // Check if already marked absent today for these lectures
-                        $checkStmt = $conn->prepare("SELECT id FROM absences WHERE class = ? AND lecture_number = ? AND roll_no = ? AND DATE(created_at) = CURDATE()");
-                        $checkStmt->bind_param("sss", $class, $lecture_number, $roll_no);
+                        // Check if already marked today for these lectures with same status
+                        $checkStmt = $conn->prepare("SELECT id FROM absences WHERE class = ? AND lecture_number = ? AND roll_no = ? AND status = ? AND DATE(created_at) = CURDATE()");
+                        $checkStmt->bind_param("ssss", $class, $lecture_number, $roll_no, $status);
                         $checkStmt->execute();
                         $checkResult = $checkStmt->get_result();
 
                         if ($checkResult->num_rows > 0) {
                             $already_marked[] = $roll_no;
                         } else {
-                            $insertStmt = $conn->prepare("INSERT INTO absences (class, lecture_number, roll_no, student_name) VALUES (?, ?, ?, ?)");
-                            $insertStmt->bind_param("ssss", $class, $lecture_number, $roll_no, $student_name);
+                            $insertStmt = $conn->prepare("INSERT INTO absences (class, lecture_number, roll_no, student_name, status) VALUES (?, ?, ?, ?, ?)");
+                            $insertStmt->bind_param("sssss", $class, $lecture_number, $roll_no, $student_name, $status);
                             $insertStmt->execute();
                             $insertStmt->close();
                             $added_count++;
@@ -72,13 +80,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Build feedback message
                 $msg_parts = [];
                 if ($added_count > 0) {
-                    $msg_parts[] = "$added_count student(s) marked absent successfully.";
+                    $msg_parts[] = "$added_count student(s) marked as $status successfully.";
                 }
                 if (!empty($not_found)) {
                     $msg_parts[] = "Not found in class: " . implode(', ', $not_found);
                 }
                 if (!empty($already_marked)) {
-                    $msg_parts[] = "Already marked today: " . implode(', ', $already_marked);
+                    $msg_parts[] = "Already marked as $status today: " . implode(', ', $already_marked);
                 }
                 $message = implode(' | ', $msg_parts);
 
@@ -87,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
                 }
             } else {
-                $message = "Please select a class, at least one lecture, and enter roll number(s).";
+                $message = "Please select a class, status, at least one lecture, and enter roll number(s).";
             }
         } elseif ($_POST['action'] === 'delete') {
             $id = intval($_POST['id']);
@@ -106,11 +114,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch all recorded absences
+// Fetch all recorded entries safely
 $result = $conn->query("SELECT * FROM absences ORDER BY created_at DESC");
-$absentList = [];
+$recordList = [];
 while ($row = $result->fetch_assoc()) {
-    $absentList[] = $row;
+    $recordList[] = $row;
 }
 ?>
 
@@ -119,7 +127,7 @@ while ($row = $result->fetch_assoc()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Absence Tracker - Full System</title>
+    <title>Attendance Tracker - Present & Absent System</title>
     <style>
         :root {
             --primary: #4f46e5;
@@ -305,6 +313,24 @@ while ($row = $result->fetch_assoc()) {
             border-bottom: none;
         }
 
+        .badge-absent {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-present {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
         .delete-btn {
             background-color: var(--danger);
             color: white;
@@ -356,7 +382,7 @@ while ($row = $result->fetch_assoc()) {
 
 <div class="container">
     <div class="header">
-        <h1>Student Absence Tracker</h1>
+        <h1>Attendance Tracker (Present & Absent)</h1>
         <p><?php echo date('l, F j, Y'); ?></p>
     </div>
 
@@ -364,7 +390,7 @@ while ($row = $result->fetch_assoc()) {
         <div class="alert"><?php echo htmlspecialchars($message); ?></div>
     <?php endif; ?>
 
-    <!-- Input Form with Multi-Lecture Checkboxes -->
+    <!-- Input Form with Status Option -->
     <form method="POST" class="input-section">
         <input type="hidden" name="action" value="add">
         
@@ -373,6 +399,11 @@ while ($row = $result->fetch_assoc()) {
                 <option value="" disabled selected>Select Class</option>
                 <option value="5CE-A">5CE-A</option>
                 <option value="5IT-A">5IT-A</option>
+            </select>
+
+            <select name="status" required>
+                <option value="Absent" selected>Absent</option>
+                <option value="Present">Present</option>
             </select>
 
             <input type="text" name="roll_nos" placeholder="Enter Roll Nos (e.g. 12, 15, 20)..." required autocomplete="off" autofocus style="flex: 2;">
@@ -385,13 +416,13 @@ while ($row = $result->fetch_assoc()) {
             <label><input type="checkbox" name="lectures[]" value="Lecture 5 & 6"> Lecture 5 & 6</label>
         </div>
 
-        <button type="submit" class="btn-primary">Mark Absent</button>
+        <button type="submit" class="btn-primary">Submit Attendance</button>
     </form>
 
     <!-- List Header & Share Option -->
     <div class="actions-bar">
-        <h3>Recorded Absences</h3>
-        <button type="button" class="btn-secondary" onclick="copyAbsentList()">Copy List for WhatsApp</button>
+        <h3>Recorded Attendance</h3>
+        <button type="button" class="btn-secondary" onclick="copyAttendanceList()">Copy List for WhatsApp</button>
     </div>
 
     <!-- Table View -->
@@ -401,20 +432,28 @@ while ($row = $result->fetch_assoc()) {
                 <tr>
                     <th style="width: 40px;">#</th>
                     <th style="width: 80px;">Class</th>
-                    <th style="width: 140px;">Lectures</th>
+                    <th style="width: 90px;">Status</th>
+                    <th style="width: 130px;">Lectures</th>
                     <th style="width: 60px;">Roll</th>
                     <th>Student Name</th>
                     <th style="text-align: right; width: 80px;">Action</th>
                 </tr>
             </thead>
             <tbody>
-                <?php if (empty($absentList)): ?>
-                    <tr><td colspan="6" class="empty-state">No absences recorded yet.</td></tr>
+                <?php if (empty($recordList)): ?>
+                    <tr><td colspan="7" class="empty-state">No attendance records recorded yet.</td></tr>
                 <?php else: ?>
-                    <?php foreach ($absentList as $index => $row): ?>
+                    <?php foreach ($recordList as $index => $row): ?>
                         <tr>
                             <td><?php echo $index + 1; ?></td>
                             <td><span style="background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold;"><?php echo htmlspecialchars($row['class']); ?></span></td>
+                            <td>
+                                <?php if (isset($row['status']) && $row['status'] === 'Present'): ?>
+                                    <span class="badge-present">Present</span>
+                                <?php else: ?>
+                                    <span class="badge-absent">Absent</span>
+                                <?php endif; ?>
+                            </td>
                             <td><span style="color: #4f46e5; font-weight: 600; font-size: 13px;"><?php echo htmlspecialchars($row['lecture_number']); ?></span></td>
                             <td><strong><?php echo htmlspecialchars($row['roll_no']); ?></strong></td>
                             <td><?php echo htmlspecialchars($row['student_name']); ?></td>
@@ -434,8 +473,8 @@ while ($row = $result->fetch_assoc()) {
 
     <!-- Stats Footer -->
     <div class="footer-stats">
-        <span>Total Records: <?php echo count($absentList); ?></span>
-        <?php if (!empty($absentList)): ?>
+        <span>Total Records: <?php echo count($recordList); ?></span>
+        <?php if (!empty($recordList)): ?>
             <form method="POST" onsubmit="return confirm('Clear all records?');" style="display:inline;">
                 <input type="hidden" name="action" value="clear">
                 <button type="submit" style="background:none; border:none; color: var(--danger); cursor:pointer; padding:0; font-size:14px;">Clear All</button>
@@ -444,33 +483,38 @@ while ($row = $result->fetch_assoc()) {
     </div>
 </div>
 
-<!-- Formatted Output Text Report Section with Copy Button Upper -->
+<!-- Formatted Output Text Report Section with Only Absent Information -->
 <div class="container">
     <div class="report-header">
         <div>
-            <h2>Formatted Output Result View</h2>
-            <p style="color: #64748b; font-size: 14px; margin: 0;">This displays your recorded absences grouped layout style:</p>
+            <h2>Attendance Report View</h2>
+            <p style="color: #64748b; font-size: 14px; margin: 0;">Summary showing counts and lists for absent students only:</p>
         </div>
-        <button type="button" class="btn-secondary" onclick="copyReportText()">Copy Name </button>
+        <button type="button" class="btn-secondary" onclick="copyReportText()">Copy Report</button>
     </div>
 
     <div class="report-box" id="reportContent"><?php
-        $reportQuery = $conn->query("SELECT * FROM absences ORDER BY lecture_number, class, CAST(roll_no AS UNSIGNED) ASC");
+        $reportQuery = $conn->query("SELECT * FROM absences WHERE status = 'Absent' OR status IS NULL ORDER BY lecture_number, class, CAST(roll_no AS UNSIGNED) ASC");
         $reportData = [];
-        while ($row = $reportQuery->fetch_assoc()) {
-            $reportData[$row['lecture_number']][$row['class']][] = $row;
+        if ($reportQuery) {
+            while ($row = $reportQuery->fetch_assoc()) {
+                $reportData[$row['lecture_number']][$row['class']][] = $row;
+            }
         }
 
         if (empty($reportData)) {
-            echo "No absences recorded to format yet.";
+            echo "No absent records to format yet.";
         } else {
             foreach ($reportData as $lecture => $classes) {
-                echo htmlspecialchars($lecture) . "\n";
+                echo "=== " . htmlspecialchars($lecture) . " ===\n";
                 foreach ($classes as $class => $students) {
-                    echo htmlspecialchars($class) . ":\n";
+                    echo "Class: " . htmlspecialchars($class) . "\n";
+                    $absentCount = count($students);
+                    // echo "  ❌ Absent Count: {$absentCount}\n";
                     foreach ($students as $s) {
-                        echo "Roll " . $s['roll_no'] . ": " . $s['student_name'] . "\n\n";
+                        echo "     - Roll " . $s['roll_no'] . ": " . $s['student_name'] . "\n";
                     }
+                    echo "\n";
                 }
             }
         }
@@ -478,24 +522,23 @@ while ($row = $result->fetch_assoc()) {
 </div>
 
 <script>
-    function copyAbsentList() {
-        const absentees = [
-            <?php foreach ($absentList as $row): ?>
-                "<?php echo $row['class'] . ' | ' . $row['lecture_number'] . ' | Roll ' . $row['roll_no'] . ': ' . htmlspecialchars($row['student_name']); ?>",
+    function copyAttendanceList() {
+        const records = [
+            <?php foreach ($recordList as $row): ?>
+                "<?php echo $row['class'] . ' | ' . (isset($row['status']) ? $row['status'] : 'Absent') . ' | ' . $row['lecture_number'] . ' | Roll ' . $row['roll_no'] . ': ' . htmlspecialchars($row['student_name']); ?>",
             <?php endforeach; ?>
         ];
 
-        if (absentees.length === 0) {
+        if (records.length === 0) {
             alert('The list is empty. Nothing to copy.');
             return;
         }
 
-        let text = `📅 Absent List - <?php echo date('d-m-Y'); ?>\n`;
-        text += `Total Records: ${absentees.length}\n\n`;
-        text += absentees.join('\n');
+        let text = `📋 Attendance List - <?php echo date('d-m-Y'); ?>\n\n`;
+        text += records.join('\n');
 
         navigator.clipboard.writeText(text).then(() => {
-            alert('Absent list copied to clipboard!');
+            alert('Attendance list copied to clipboard!');
         }).catch(err => {
             alert('Failed to copy text.');
         });
@@ -503,13 +546,13 @@ while ($row = $result->fetch_assoc()) {
 
     function copyReportText() {
         const reportText = document.getElementById('reportContent').innerText;
-        if (!reportText || reportText.trim() === "No absences recorded to format yet.") {
+        if (!reportText || reportText.trim() === "No absent records to format yet.") {
             alert('There is no formatted report text to copy.');
             return;
         }
 
         navigator.clipboard.writeText(reportText).then(() => {
-            alert('Formatted output text copied to clipboard successfully!');
+            alert('Formatted absent report copied to clipboard successfully!');
         }).catch(err => {
             alert('Failed to copy text.');
         });
