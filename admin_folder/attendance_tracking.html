@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Tracker - Present &amp; Absent System</title>
+  <link rel="stylesheet" href="attendance_tracking.css">
+</head>
+<body>
+
+  <div class="top-nav-bar">
+    <a href="index.html" class="back-link">← Back to Dashboard</a>
+    <a href="attendance_admin.html" class="back-link">Attendance Management →</a>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h1>Attendance Tracker (Present &amp; Absent)</h1>
+      <p id="currentDateLabel"></p>
+    </div>
+
+    <div class="alert" id="alertBox"></div>
+
+    <!-- Input Form -->
+    <form class="input-section" id="attendanceForm">
+      <div class="form-row">
+        <select id="classSelect" required>
+          <option value="" disabled selected>Select Class</option>
+          <option value="5CE-B">5CE-B</option>
+          <option value="5IT-B">5IT-B</option>
+        </select>
+
+        <select id="statusSelect" required>
+          <option value="Absent" selected>Absent</option>
+          <option value="Present">Present</option>
+        </select>
+
+        <input type="date" id="attendanceDate" required>
+
+        <input type="text" id="rollNosInput" placeholder="Enter Roll Nos (e.g. 12, 15, 20)..." required autocomplete="off" style="flex: 2;">
+      </div>
+
+      <div class="lectures-box">
+        <strong>Select Lectures:</strong>
+        <label><input type="checkbox" name="lectures" value="Lecture 1 & 2"> Lecture 1 &amp; 2</label>
+        <label><input type="checkbox" name="lectures" value="Lecture 3 & 4"> Lecture 3 &amp; 4</label>
+        <label><input type="checkbox" name="lectures" value="Lecture 5 & 6"> Lecture 5 &amp; 6</label>
+      </div>
+
+      <button type="submit" class="btn-primary">Submit Attendance</button>
+    </form>
+
+    <!-- List Header & Share Option -->
+    <div class="actions-bar">
+      <h3>Recorded Attendance</h3>
+      <button type="button" class="btn-secondary" onclick="copyAttendanceList()">Copy List for WhatsApp</button>
+    </div>
+
+    <!-- Table View -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th style="width: 80px;">Class</th>
+            <th style="width: 90px;">Status</th>
+            <th style="width: 100px;">Date</th>
+            <th style="width: 130px;">Lectures</th>
+            <th style="width: 60px;">Roll</th>
+            <th>Student Name</th>
+            <th style="text-align: right; width: 80px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Stats Footer -->
+    <div class="footer-stats">
+      <span id="totalRecordsCount">Total Records: 0</span>
+      <button type="button" id="clearAllBtn" class="clear-btn" onclick="clearAllRecords()">Clear All</button>
+    </div>
+  </div>
+
+  <!-- Formatted Output Text Report Section -->
+  <div class="container">
+    <div class="report-header">
+      <div>
+        <h2>Attendance Report View</h2>
+        <p style="color: #64748b; font-size: 14px; margin: 0;">Summary showing counts and lists for absent students only:</p>
+      </div>
+      <button type="button" class="btn-secondary" onclick="copyReportText()">Copy Report</button>
+    </div>
+
+    <div class="report-box" id="reportContent">No absent records to format yet.</div>
+  </div>
+
+  <script src="attendance_tracking.js"></script>
+</body>
+</html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Portal - Attendance &amp; Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div class="brand-text">
+        <h2>Academic Portal</h2>
+        <span>Attendance &amp; Operations</span>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link active"><i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i><span>Dashboard</span></a></li>
+      <li><a href="attendance_admin.html" class="nav-link"><i data-lucide="user-check" style="width: 18px; height: 18px;"></i><span>Attendance</span></a></li>
+      <li><a href="timetable.html" class="nav-link"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i><span>Timetable</span></a></li>
+      <li><a href="student.html" class="nav-link"><i data-lucide="users" style="width: 18px; height: 18px;"></i><span>Students</span></a></li>
+      <li><a href="attendance_tracking.html" class="nav-link"><i data-lucide="bar-chart-2" style="width: 18px; height: 18px;"></i><span>Reports</span></a></li>
+      <li><a href="timetable_upload.html" class="nav-link"><i data-lucide="upload" style="width: 18px; height: 18px;"></i><span>TimeTable upload</span></a></li>
+      <li><a href="#" class="nav-link"><i data-lucide="settings" style="width: 18px; height: 18px;"></i><span>Settings</span></a></li>
+    </ul>
+
+    <a href="index.html" class="logout-link">
+      <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+      <span>Logout</span>
+    </a>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="search-box">
+        <i data-lucide="search" style="width: 16px; height: 16px; color: var(--text-light);"></i>
+        <input type="text" placeholder="Search students, classes, or schedule..." id="searchInput">
+      </div>
+
+      <div class="header-actions">
+        <div class="header-date">
+          <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+          <span id="headerDateText">Tuesday, 22 December 2026</span>
+        </div>
+
+        <button class="notification-btn" title="Notifications">
+          <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+          <span class="notification-badge"></span>
+        </button>
+
+        <div class="user-profile">
+          <div class="user-avatar">AP</div>
+          <div class="user-meta">
+            <span class="user-name">Admin</span>
+            <span class="user-role">Academic Manager</span>
+          </div>
+          <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: var(--text-light);"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY -->
+    <main class="dashboard-content">
+
+      <!-- WELCOME HERO BANNER -->
+      <section class="welcome-banner">
+        <div class="banner-text">
+          <h1>Good morning, Admin! 👋</h1>
+          <p>Welcome to the Attendance &amp; Academic Operations Portal.<br>Manage attendance, class schedules, student records and academic reports all in one place.</p>
+          <a href="attendance_tracking.html" class="banner-btn">
+            Let's make today productive!
+            <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+          </a>
+        </div>
+
+        <div class="banner-right">
+          <div class="banner-quote">"Education is the key to a brighter tomorrow."</div>
+          <div class="banner-date-badge">
+            <div class="day-name" id="bannerDayAbbr">TUE</div>
+            <div class="day-num" id="bannerDayNum">22</div>
+            <div class="month-year" id="bannerMonthYear">December 2026</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAT CARDS -->
+      <section class="stats-grid">
+        <!-- 1. Registered Students -->
+        <div class="stat-card">
+          <div class="stat-left">
+            <div class="stat-icon stat-purple"><i data-lucide="users" style="width: 22px; height: 22px;"></i></div>
+            <div>
+              <div class="stat-value" id="statStudents">150</div>
+              <div class="stat-title">Registered Students</div>
+              <div class="stat-sub">Total enrolled in database</div>
+            </div>
+          </div>
+          <span class="badge-trend up">↑ +5%</span>
+        </div>
+
+        <!-- 2. Absences Today -->
+        <div class="stat-card">
+          <div class="stat-left">
+            <div class="stat-icon stat-red"><i data-lucide="user-x" style="width: 22px; height: 22px;"></i></div>
+            <div>
+              <div class="stat-value" id="statAbsent">24</div>
+              <div class="stat-title">Total Absences</div>
+              <div class="stat-sub">Logged for today</div>
+            </div>
+          </div>
+          <span class="badge-trend active-status">Active</span>
+        </div>
+
+        <!-- 3. Present Today -->
+        <div class="stat-card">
+          <div class="stat-left">
+            <div class="stat-icon stat-green"><i data-lucide="check-circle-2" style="width: 22px; height: 22px;"></i></div>
+            <div>
+              <div class="stat-value" id="statPresent">96</div>
+              <div class="stat-title">Total Present</div>
+              <div class="stat-sub">In today's sessions</div>
+            </div>
+          </div>
+          <span class="badge-trend up">Live</span>
+        </div>
+
+        <!-- 4. Timetable Slots -->
+        <div class="stat-card">
+          <div class="stat-left">
+            <div class="stat-icon stat-blue"><i data-lucide="calendar-range" style="width: 22px; height: 22px;"></i></div>
+            <div>
+              <div class="stat-value" id="statSlots">3</div>
+              <div class="stat-title">Timetable Slots</div>
+              <div class="stat-sub" id="slotsDaySub">Scheduled for Today</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIDDLE ROW -->
+      <section class="middle-grid">
+        <!-- Quick Actions -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="zap" style="width: 18px; height: 18px; color: #eab308;"></i>Quick Actions</div>
+            <a href="attendance_admin.html" class="panel-link">View All →</a>
+          </div>
+          <div class="quick-actions-grid">
+            <a href="attendance_tracking.html" class="action-card">
+              <div class="action-info">
+                <div class="action-icon" style="background: #6366f1;"><i data-lucide="clipboard-check" style="width: 20px; height: 20px;"></i></div>
+                <div class="action-text">
+                  <h4>Take Attendance</h4>
+                  <p>Record present &amp; absent</p>
+                </div>
+              </div>
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px; color: #94a3b8;"></i>
+            </a>
+
+            <a href="timetable.html" class="action-card">
+              <div class="action-info">
+                <div class="action-icon" style="background: #3b82f6;"><i data-lucide="calendar-days" style="width: 20px; height: 20px;"></i></div>
+                <div class="action-text">
+                  <h4>Manage Timetable</h4>
+                  <p>Upload &amp; view schedules</p>
+                </div>
+              </div>
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px; color: #94a3b8;"></i>
+            </a>
+
+            <a href="attendance_tracking.html#reportContent" class="action-card">
+              <div class="action-info">
+                <div class="action-icon" style="background: #10b981;"><i data-lucide="bar-chart" style="width: 20px; height: 20px;"></i></div>
+                <div class="action-text">
+                  <h4>Attendance Reports</h4>
+                  <p>View &amp; export reports</p>
+                </div>
+              </div>
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px; color: #94a3b8;"></i>
+            </a>
+
+            <a href="javascript:void(0)" onclick="copyPortalWhatsApp()" class="action-card">
+              <div class="action-info">
+                <div class="action-icon" style="background: #14b8a6;"><i data-lucide="message-circle" style="width: 20px; height: 20px;"></i></div>
+                <div class="action-text">
+                  <h4>WhatsApp Report</h4>
+                  <p>Copy attendance summary</p>
+                </div>
+              </div>
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px; color: #94a3b8;"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Dynamic Attendance Overview -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="pie-chart" style="width: 18px; height: 18px; color: #3b82f6;"></i>Attendance Overview</div>
+            <span class="panel-sub-label">Today</span>
+          </div>
+
+          <div class="gauge-container">
+            <div class="circular-progress" id="attendanceGauge" style="background: conic-gradient(#4f46e5 0% 80%, #e2e8f0 80% 100%);">
+              <div class="progress-content">
+                <h3 id="attendancePct">80%</h3>
+                <p>Attendance</p>
+              </div>
+            </div>
+          </div>
+
+          <ul class="legend-list">
+            <li class="legend-item">
+              <span class="legend-dot-label"><span class="dot" style="background:#22c55e;"></span> Present</span>
+              <span class="legend-val" id="legendPresent">96</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-dot-label"><span class="dot" style="background:#ef4444;"></span> Absent</span>
+              <span class="legend-val" id="legendAbsent">24</span>
+            </li>
+            <li class="legend-item">
+              <span class="legend-dot-label"><span class="dot" style="background:#94a3b8;"></span> Unmarked</span>
+              <span class="legend-val" id="legendUnmarked">30</span>
+            </li>
+          </ul>
+
+          <div class="overview-note">
+            <i data-lucide="trending-up" style="width: 14px; height: 14px;"></i>
+            <span>Overall attendance is <span id="noteAttendancePct">80%</span>. Keep up the good work!</span>
+          </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="clock" style="width: 18px; height: 18px; color: #6366f1;"></i>Recent Activity</div>
+            <a href="attendance_admin.html" class="panel-link">View All →</a>
+          </div>
+
+          <ul class="activity-list">
+            <li class="activity-item">
+              <div class="act-left">
+                <div class="act-badge-icon" style="background: #10b981;">
+                  <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                </div>
+                <div class="act-detail">
+                  <h5>Attendance recorded</h5>
+                  <p>5CE-B - Lecture 1 &amp; 2</p>
+                </div>
+              </div>
+              <span class="act-time">10:30 AM</span>
+            </li>
+            <li class="activity-item">
+              <div class="act-left">
+                <div class="act-badge-icon" style="background: #3b82f6;">
+                  <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+                </div>
+                <div class="act-detail">
+                  <h5>Timetable updated</h5>
+                  <p>Class schedules updated</p>
+                </div>
+              </div>
+              <span class="act-time">09:15 AM</span>
+            </li>
+            <li class="activity-item">
+              <div class="act-left">
+                <div class="act-badge-icon" style="background: #8b5cf6;">
+                  <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>
+                </div>
+                <div class="act-detail">
+                  <h5>New student registered</h5>
+                  <p>Batch updated</p>
+                </div>
+              </div>
+              <span class="act-time">Yesterday</span>
+            </li>
+            <li class="activity-item">
+              <div class="act-left">
+                <div class="act-badge-icon" style="background: #f97316;">
+                  <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                </div>
+                <div class="act-detail">
+                  <h5>Report exported</h5>
+                  <p>Monthly attendance report</p>
+                </div>
+              </div>
+              <span class="act-time">Yesterday</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- BOTTOM ROW: Today's Schedule & Announcements -->
+      <section class="bottom-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i data-lucide="calendar-check" style="width: 18px; height: 18px; color: #4f46e5;"></i>
+              <span>Today's Schedule (<span id="scheduleDayTitle">Today</span>)</span>
+            </div>
+            <a href="timetable.html" class="panel-link">View Full Timetable →</a>
+          </div>
+
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th>Time / Slot</th>
+                <th>Subject</th>
+                <th>Class / Room</th>
+                <th>Lecture Type</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>09:00 AM</td>
+                <td><strong>Computer Engineering</strong></td>
+                <td>5CE-B</td>
+                <td>Lecture 1 &amp; 2</td>
+                <td><span class="status-badge">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td>11:00 AM</td>
+                <td><strong>Database Management</strong></td>
+                <td>5IT-B</td>
+                <td>Lecture 3 &amp; 4</td>
+                <td><span class="status-badge">Upcoming</span></td>
+              </tr>
+              <tr>
+                <td>02:00 PM</td>
+                <td><strong>Web Development</strong></td>
+                <td>5CE-B</td>
+                <td>Lecture 5 &amp; 6</td>
+                <td><span class="status-badge">Upcoming</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="megaphone" style="width: 18px; height: 18px; color: #4f46e5;"></i>Important Announcements</div>
+            <a href="#" class="panel-link">View All →</a>
+          </div>
+
+          <ul class="announcement-list">
+            <li class="announcement-item">
+              <div class="ann-icon" style="background: #ede9fe; color: #7c3aed;">
+                <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
+              </div>
+              <div class="ann-content">
+                <div class="ann-title-row">
+                  <h4>Mid-Semester Exam Schedule</h4>
+                  <span class="ann-time">2 days ago</span>
+                </div>
+                <p class="ann-desc">The mid-semester exam timetable has been published.</p>
+              </div>
+            </li>
+            <li class="announcement-item">
+              <div class="ann-icon" style="background: #fee2e2; color: #ef4444;">
+                <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+              </div>
+              <div class="ann-content">
+                <div class="ann-title-row">
+                  <h4>Attendance Requirement</h4>
+                  <span class="ann-time">3 days ago</span>
+                </div>
+                <p class="ann-desc">Minimum 75% attendance is mandatory for exam eligibility.</p>
+              </div>
+            </li>
+            <li class="announcement-item">
+              <div class="ann-icon" style="background: #dcfce7; color: #16a34a;">
+                <i data-lucide="file-check" style="width: 18px; height: 18px;"></i>
+              </div>
+              <div class="ann-content">
+                <div class="ann-title-row">
+                  <h4>New Academic Guidelines</h4>
+                  <span class="ann-time">5 days ago</span>
+                </div>
+                <p class="ann-desc">Please review the updated academic guidelines for this semester.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="portal-footer">
+      <span>© <span id="footerYear">2026</span> Attendance &amp; Academic Operations Portal. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <span>|</span>
+        <a href="#terms">Terms of Service</a>
+        <span>|</span>
+        <a href="#help">Help &amp; Support</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

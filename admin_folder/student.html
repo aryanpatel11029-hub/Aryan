@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Directory - Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="student.css">
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div class="brand-text">
+        <h2>Academic Portal</h2>
+        <span>Attendance &amp; Operations</span>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link"><i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i><span>Dashboard</span></a></li>
+      <li><a href="attendance_admin.html" class="nav-link"><i data-lucide="user-check" style="width: 18px; height: 18px;"></i><span>Attendance</span></a></li>
+      <li><a href="timetable.html" class="nav-link"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i><span>Timetable</span></a></li>
+      <li><a href="student.html" class="nav-link active"><i data-lucide="users" style="width: 18px; height: 18px;"></i><span>Students</span></a></li>
+      <li><a href="attendance_tracking.html" class="nav-link"><i data-lucide="bar-chart-2" style="width: 18px; height: 18px;"></i><span>Reports</span></a></li>
+      <li><a href="timetable_upload.html" class="nav-link"><i data-lucide="upload" style="width: 18px; height: 18px;"></i><span>TimeTable upload</span></a></li>
+      <li><a href="#" class="nav-link"><i data-lucide="settings" style="width: 18px; height: 18px;"></i><span>Settings</span></a></li>
+    </ul>
+
+    <a href="index.html" class="logout-link">
+      <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+      <span>Logout</span>
+    </a>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-actions">
+        <div class="header-date">
+          <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+          <span id="headerDateText">Tuesday, 22 December 2026</span>
+        </div>
+
+        <button class="notification-btn" title="Notifications">
+          <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+          <span class="notification-badge"></span>
+        </button>
+
+        <div class="user-profile">
+          <div class="user-avatar">AP</div>
+          <div class="user-meta">
+            <span class="user-name">Admin</span>
+            <span class="user-role">System Administrator</span>
+          </div>
+          <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: var(--text-light);"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY -->
+    <main class="dashboard-content">
+
+      <!-- PAGE TITLE & ADD BUTTON -->
+      <div class="page-title-row">
+        <div class="page-title-text">
+          <h1>Student Directory</h1>
+          <p>Manage student rolls, class enrollments, and track individual attendance performance.</p>
+        </div>
+        <button type="button" class="btn-add-student" onclick="openStudentModal()">
+          <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>
+          <span>Add New Student</span>
+        </button>
+      </div>
+
+      <!-- METRIC CARDS -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon stat-purple"><i data-lucide="users"></i></div>
+          <div>
+            <div class="stat-val" id="statTotalStudents">10</div>
+            <div class="stat-label">Total Registered Students</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-green"><i data-lucide="activity"></i></div>
+          <div>
+            <div class="stat-val" id="statAvgAtt">81%</div>
+            <div class="stat-label">Average Attendance Rate</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon stat-blue"><i data-lucide="layers"></i></div>
+          <div>
+            <div class="stat-val" id="statDivisions">2</div>
+            <div class="stat-label">Active Academic Divisions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER AND SEARCH BAR -->
+      <div class="filter-bar">
+        <div class="filter-form">
+          <div class="search-input-wrap">
+            <i data-lucide="search" style="width: 15px; height: 15px; color: var(--text-light);"></i>
+            <input type="text" id="studentSearch" placeholder="Search by student name or roll...">
+          </div>
+
+          <select id="classFilter" class="filter-select">
+            <option value="All">All Classes</option>
+            <option value="5CE-B">5CE-B</option>
+            <option value="5IT-B">5IT-B</option>
+          </select>
+
+          <button type="button" id="resetFilterBtn" class="filter-btn-reset" style="display: none;" onclick="resetStudentFilters()">Reset</button>
+        </div>
+      </div>
+
+      <!-- STUDENTS DATA TABLE -->
+      <div class="table-panel">
+        <table class="students-table">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th style="width: 120px;">Roll No</th>
+              <th>Student Name</th>
+              <th style="width: 130px;">Class</th>
+              <th style="width: 200px;">Attendance Ratio</th>
+              <th style="width: 80px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody"></tbody>
+        </table>
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="portal-footer">
+      <span>© <span id="footerYear">2026</span> Academic Operations Portal. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <span>|</span>
+        <a href="#terms">Terms of Service</a>
+        <span>|</span>
+        <a href="#help">Help &amp; Support</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ADD STUDENT MODAL -->
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Add New Student</h3>
+        <button type="button" class="modal-close" onclick="closeStudentModal()">&times;</button>
+      </div>
+      <form class="modal-form" id="addStudentForm">
+        <div class="form-group">
+          <label for="modalClass">Class / Division</label>
+          <select id="modalClass" required>
+            <option value="5CE-B">5CE-B</option>
+            <option value="5IT-B">5IT-B</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="modalRoll">Roll Number</label>
+          <input type="text" id="modalRoll" placeholder="e.g. 25 or 2026CSE050" required>
+        </div>
+
+        <div class="form-group">
+          <label for="modalName">Full Name</label>
+          <input type="text" id="modalName" placeholder="e.g. PATEL ARYAN" required>
+        </div>
+
+        <button type="submit" class="modal-btn-submit">Save Student</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="student.js"></script>
+</body>
+</html>

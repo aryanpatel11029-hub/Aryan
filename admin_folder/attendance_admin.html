@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Management (Admin) - Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="attendance_admin.css">
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div class="brand-text">
+        <h2>Academic Portal</h2>
+        <span>Attendance &amp; Operations</span>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link"><i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i><span>Dashboard</span></a></li>
+      <li><a href="attendance_admin.html" class="nav-link active"><i data-lucide="user-check" style="width: 18px; height: 18px;"></i><span>Attendance</span></a></li>
+      <li><a href="timetable.html" class="nav-link"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i><span>Timetable</span></a></li>
+      <li><a href="student.html" class="nav-link"><i data-lucide="users" style="width: 18px; height: 18px;"></i><span>Students</span></a></li>
+      <li><a href="attendance_tracking.html" class="nav-link"><i data-lucide="bar-chart-2" style="width: 18px; height: 18px;"></i><span>Reports</span></a></li>
+      <li><a href="timetable_upload.html" class="nav-link"><i data-lucide="upload" style="width: 18px; height: 18px;"></i><span>TimeTable upload</span></a></li>
+      <li><a href="#" class="nav-link"><i data-lucide="settings" style="width: 18px; height: 18px;"></i><span>Settings</span></a></li>
+    </ul>
+
+    <a href="index.html" class="logout-link">
+      <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+      <span>Logout</span>
+    </a>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="search-box">
+        <i data-lucide="search" style="width: 16px; height: 16px; color: var(--text-light);"></i>
+        <input type="text" placeholder="Search students, classes, or dates..." id="tableSearch">
+      </div>
+
+      <div class="header-actions">
+        <div class="header-date">
+          <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+          <span id="headerDateText">Tuesday, 22 December 2026</span>
+        </div>
+
+        <button class="notification-btn" title="Notifications">
+          <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+          <span class="notification-badge"></span>
+        </button>
+
+        <div class="user-profile">
+          <div class="user-avatar">AP</div>
+          <div class="user-meta">
+            <span class="user-name">Admin</span>
+            <span class="user-role">System Administrator</span>
+          </div>
+          <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: var(--text-light);"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT BODY -->
+    <main class="dashboard-content">
+
+      <!-- PAGE TITLE & ACTIONS -->
+      <div class="page-title-row">
+        <div class="page-title-text">
+          <h1>Attendance Management (Admin)</h1>
+          <p>View and manage student attendance (Date-wise). Select a date to see the attendance list.</p>
+        </div>
+        <div class="page-title-actions">
+          <div class="breadcrumb-trail">
+            <a href="index.html">Home</a> &gt; <span>Attendance</span>
+          </div>
+          <a href="attendance_tracking.html" class="btn-mark-att">
+            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+            <span>Mark Attendance</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- METRIC CARDS ROW -->
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon-box icon-blue-bg">
+            <i data-lucide="users" style="width: 22px; height: 22px;"></i>
+          </div>
+          <div class="metric-details">
+            <div class="metric-num" id="metricTotal">10</div>
+            <div class="metric-label">Total Students</div>
+            <div class="metric-sub">Registered in system</div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon-box icon-green-bg">
+            <i data-lucide="check-circle" style="width: 22px; height: 22px;"></i>
+          </div>
+          <div class="metric-details">
+            <div class="metric-num" id="metricPresent">7</div>
+            <div class="metric-label">Present (Selected Date)</div>
+            <div class="metric-sub" id="metricPresentPct">70.0%</div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon-box icon-red-bg">
+            <i data-lucide="x-circle" style="width: 22px; height: 22px;"></i>
+          </div>
+          <div class="metric-details">
+            <div class="metric-num" id="metricAbsent">2</div>
+            <div class="metric-label">Absent (Selected Date)</div>
+            <div class="metric-sub" id="metricAbsentPct">20.0%</div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon-box icon-gray-bg">
+            <i data-lucide="minus-circle" style="width: 22px; height: 22px;"></i>
+          </div>
+          <div class="metric-details">
+            <div class="metric-num" id="metricUnmarked">1</div>
+            <div class="metric-label">Not Marked</div>
+            <div class="metric-sub" id="metricUnmarkedPct">10.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-card">
+        <form class="filter-form" id="filterForm">
+          <div class="filter-group">
+            <label for="filterDate">Select Date</label>
+            <input type="date" id="filterDate" name="date">
+          </div>
+
+          <div class="filter-group">
+            <label for="filterClass">Class</label>
+            <select id="filterClass" name="class">
+              <option value="5CE-B">5CE-B</option>
+              <option value="5IT-B">5IT-B</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterSubject">Subject</label>
+            <select id="filterSubject" name="subject">
+              <option value="">Web Development (CE301)</option>
+              <option value="DBMS">Database Management (CE302)</option>
+              <option value="OS">Operating Systems (CE303)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filterSlot">Lecture Slot</label>
+            <select id="filterSlot" name="slot">
+              <option value="">10:00 AM - 11:00 AM (Lecture)</option>
+              <option value="Lecture 1 & 2">Lecture 1 &amp; 2</option>
+              <option value="Lecture 3 & 4">Lecture 3 &amp; 4</option>
+            </select>
+          </div>
+
+          <button type="submit" class="filter-btn-apply">
+            <i data-lucide="sliders-horizontal" style="width: 14px; height: 14px;"></i>
+            <span>Apply</span>
+          </button>
+
+          <button type="button" class="filter-btn-reset" onclick="resetFilters()">
+            <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
+            <span>Reset</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- MAIN CONTENT 2-COLUMN SPLIT -->
+      <div class="content-grid">
+        <!-- LEFT: STUDENT ATTENDANCE LIST TABLE -->
+        <div class="table-panel">
+          <div class="table-panel-header">
+            <div class="table-panel-title">
+              <i data-lucide="users" style="width: 18px; height: 18px; color: var(--primary);"></i>
+              <h3>Student Attendance List</h3>
+              <span class="date-badge" id="selectedDateBadge">22 December 2026</span>
+            </div>
+
+            <div class="table-tools">
+              <a href="attendance_tracking.html" class="tool-btn tool-btn-green">
+                <i data-lucide="edit-3" style="width: 14px; height: 14px;"></i>
+                <span>Edit Attendance</span>
+              </a>
+              <button type="button" class="tool-btn" onclick="exportToCSV()">
+                <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                <span>Export (Excel)</span>
+              </button>
+              <button type="button" class="tool-btn" onclick="window.print()">
+                <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+                <span>Print</span>
+              </button>
+            </div>
+          </div>
+
+          <table class="attendance-table" id="attendanceTable">
+            <thead>
+              <tr>
+                <th style="width: 40px;">#</th>
+                <th style="width: 130px;">Roll No.</th>
+                <th>Student Name</th>
+                <th style="width: 130px;">Status</th>
+                <th style="width: 110px;">Marked At</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody"></tbody>
+          </table>
+
+          <div class="table-panel-footer">
+            <span id="tableShowingText">Showing 1 to 10 of 10 students</span>
+            <div class="pagination-controls">
+              <button type="button" class="page-box">&lt;</button>
+              <button type="button" class="page-box active">1</button>
+              <button type="button" class="page-box">2</button>
+              <button type="button" class="page-box">3</button>
+              <button type="button" class="page-box">4</button>
+              <button type="button" class="page-box">&gt;</button>
+
+              <select class="per-page-select" style="margin-left: 10px;">
+                <option>10 per page</option>
+                <option>25 per page</option>
+                <option>50 per page</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: CALENDAR & ATTENDANCE HISTORY -->
+        <div class="right-panels">
+          <!-- DATE-WISE VIEW CALENDAR -->
+          <div class="side-card">
+            <div class="side-card-header">
+              <div class="side-card-title">
+                <i data-lucide="calendar" style="width: 16px; height: 16px; color: var(--primary);"></i>
+                <span>Select Date (Date-wise View)</span>
+              </div>
+            </div>
+
+            <div class="calendar-month-nav">
+              <button type="button" class="cal-nav-arrow" onclick="changeCalendarMonth(-1)">&lt;</button>
+              <span id="calMonthYear">December 2026</span>
+              <button type="button" class="cal-nav-arrow" onclick="changeCalendarMonth(1)">&gt;</button>
+            </div>
+
+            <div class="calendar-days-grid" id="calendarDaysGrid"></div>
+          </div>
+
+          <!-- ATTENDANCE HISTORY (DATE-WISE) -->
+          <div class="side-card">
+            <div class="side-card-header">
+              <div class="side-card-title">
+                <i data-lucide="clock" style="width: 16px; height: 16px; color: var(--primary);"></i>
+                <span>Attendance History (Date-wise)</span>
+              </div>
+            </div>
+
+            <ul class="history-list" id="historyList"></ul>
+
+            <a href="attendance_tracking.html" class="view-full-history">
+              <span>View Full Attendance Report</span>
+              <i data-lucide="chevron-right" style="width: 14px; height: 14px;"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="portal-footer">
+      <span>© <span id="footerYear">2026</span> Academic Operations Portal. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <span>|</span>
+        <a href="#terms">Terms of Service</a>
+        <span>|</span>
+        <a href="#help">Help &amp; Support</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="attendance_admin.js"></script>
+</body>
+</html>

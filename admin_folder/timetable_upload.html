@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Timetable - Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="timetable_upload.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div class="brand-text">
+        <h2>Academic Portal</h2>
+        <span>Attendance &amp; Operations</span>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html" class="nav-link"><i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i><span>Dashboard</span></a></li>
+      <li><a href="attendance_admin.html" class="nav-link"><i data-lucide="user-check" style="width: 18px; height: 18px;"></i><span>Attendance</span></a></li>
+      <li><a href="timetable.html" class="nav-link"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i><span>Timetable</span></a></li>
+      <li><a href="student.html" class="nav-link"><i data-lucide="users" style="width: 18px; height: 18px;"></i><span>Students</span></a></li>
+      <li><a href="attendance_tracking.html" class="nav-link"><i data-lucide="bar-chart-2" style="width: 18px; height: 18px;"></i><span>Reports</span></a></li>
+      <li><a href="timetable_upload.html" class="nav-link active"><i data-lucide="upload" style="width: 18px; height: 18px;"></i><span>TimeTable upload</span></a></li>
+      <li><a href="#" class="nav-link"><i data-lucide="settings" style="width: 18px; height: 18px;"></i><span>Settings</span></a></li>
+    </ul>
+
+    <a href="index.html" class="logout-link">
+      <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+      <span>Logout</span>
+    </a>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-actions">
+        <div class="header-date">
+          <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+          <span id="headerDateText">Tuesday, 22 December 2026</span>
+        </div>
+        <div class="user-profile">
+          <div class="user-avatar">AP</div>
+          <div class="user-meta">
+            <span class="user-name">Admin</span>
+            <span class="user-role">System Administrator</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+      <div class="page-title-row">
+        <div class="page-title-text">
+          <h1>Upload Timetable PDF</h1>
+          <p>Attach a class timetable PDF to update the weekly schedule view.</p>
+        </div>
+      </div>
+
+      <div class="upload-card">
+        <div class="status-msg" id="statusMsg"></div>
+
+        <form class="upload-form" id="uploadForm">
+          <div class="form-group">
+            <label for="className">Class / Division</label>
+            <select id="className" required>
+              <option value="5CE-B">5CE-B</option>
+              <option value="5IT-B">5IT-B</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="semester">Semester</label>
+            <select id="semester" required>
+              <option value="Odd Semester">Odd Semester</option>
+              <option value="Even Semester">Even Semester</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="academicYear">Academic Year</label>
+            <input type="text" id="academicYear" value="2026 - 2027" required>
+          </div>
+
+          <div class="form-group">
+            <label for="effectiveFrom">Effective From</label>
+            <input type="date" id="effectiveFrom" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="timetablePdf">Timetable PDF File</label>
+            <input type="file" id="timetablePdf" accept=".pdf,application/pdf" required>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <i data-lucide="upload" style="width: 16px; height: 16px;"></i>
+            <span>Upload &amp; Generate Schedule</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <footer class="portal-footer">
+      <span>© <span id="footerYear">2026</span> Academic Operations Portal. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <span>|</span>
+        <a href="#terms">Terms of Service</a>
+        <span>|</span>
+        <a href="#help">Help &amp; Support</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="timetable_upload.js"></script>
+</body>
+</html>
